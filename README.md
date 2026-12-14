@@ -2,7 +2,7 @@
 
 INFO 350 Project 4 (Modules 6 and 7) &middot; Chaiyalerk Srisophon
 
-**Live URL:** https://YOUR-SERVICE-NAME.onrender.com
+**Live URL:** https://info350-final-project.onrender.com
 
 ## Overview
 
@@ -129,24 +129,32 @@ The **Logs** tab shows the request logger output, for example:
 
 ## Screenshots
 
-**Live application**
+**Live application on Render**
 
-![Live app on Render](screenshots/live-app.png)
+![Live app showing Chai's Dashboard](screenshots/live-app.png)
 
-**Deployment on Render**
+**API feed on the live site** (posts loaded from `GET /api/items`)
 
-![Render deploy log](screenshots/render-deploy.png)
+![API feed with posts from the Express API](screenshots/live-api-feed.png)
 
-**Environment variables in Render**
+**Deployment process in Render** (first deploy, environment update, and redeploy)
+
+![Render events showing both deploys](screenshots/render-deploy.png)
+
+**Environment variables in Render** (`APP_NAME` changed to `Chai's Dashboard v2`)
 
 ![Render environment tab](screenshots/render-env.png)
+
+**After the redeploy** (new `APP_NAME` showing in the header, read from `process.env`)
+
+![Live app showing Chai's Dashboard v2](screenshots/live-app-v2.png)
 
 ## Testing the API with curl
 
 ```bash
-curl https://YOUR-SERVICE-NAME.onrender.com/api/items
+curl https://info350-final-project.onrender.com/api/items
 
-curl -X POST https://YOUR-SERVICE-NAME.onrender.com/api/items \
+curl -X POST https://info350-final-project.onrender.com/api/items \
   -H "Content-Type: application/json" \
   -d '{"title":"Hello from curl","body":"Testing the live POST route.","author":"Chaiyalerk Srisophon"}'
 ```
