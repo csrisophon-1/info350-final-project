@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Dashboard</title>
+
+  <!-- Typefaces: Space Grotesk for headings, IBM Plex Sans for body text,
+       IBM Plex Mono for the JSON viewer -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+
+  <!-- External stylesheet holds all presentation rules -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Lets keyboard users jump straight past the header -->
+  <a class="skip-link" href="#main">Skip to dashboard</a>
+
+  <!-- ============================================================
+       PAGE HEADER
+       ============================================================ -->
+  <header class="page-header">
+    <div>
+      <!-- Title text is replaced with APP_NAME from GET /api/config -->
+      <h1 class="page-header__title" id="app-title">Personal Dashboard</h1>
+      <p class="page-header__subtitle">
+        Edit your profile, track your tasks, browse live API data, and see everything saved as JSON.
+      </p>
+    </div>
+
+    <div class="page-header__actions">
+      <!-- Filled in from the server: APP_ENV and GET /api/health -->
+      <span class="env-badge" id="env-badge" data-tooltip="Set by the APP_ENV environment variable">...</span>
+      <span class="server-badge" id="server-badge" data-tooltip="Checked every 30 seconds with GET /api/health">
+        <span class="server-badge__dot" aria-hidden="true"></span>
+        <span id="server-badge-text">Checking API</span>
+      </span>
+
+      <!-- aria-pressed tells screen readers whether dark mode is on -->
+      <button class="button button--quiet theme-toggle" type="button" id="theme-toggle"
+              aria-pressed="false" data-tooltip="Switch the color theme">
+        Dark mode
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       MAIN DASHBOARD
+       Row 1: profile form + profile card (from Project 1)
+       Row 2: task tracker (new in Project 2)
+       Row 3: JSON storage panel (new in Project 2)
+       Row 4: API feed with users and posts (Project 3, now served by
+              our own Express API in Project 4)
+       ============================================================ -->
+  <main class="dashboard" id="main">
+
+    <!-- ---------- SECTION 1: profile form ---------- -->
+    <section class="panel" aria-labelledby="form-heading">
+      <h2 id="form-heading" class="panel__heading">Your details</h2>
+
+      <!-- novalidate turns off the browser's built-in bubbles so app.js
+           can show its own friendly messages under each field -->
+      <form id="profile-form" class="form" novalidate>
+
+        <!-- Name (required) -->
+        <div class="field">
+          <label class="field__label" for="name-input">Name</label>
+          <input class="field__input" type="text" id="name-input" name="name"
+                 placeholder="Frankie Rivera" autocomplete="name"
+                 aria-required="true" aria-describedby="name-error">
+          <p class="field__error" id="name-error" role="alert"></p>
+        </div>
+
+        <!-- Email (required) -->
+        <div class="field">
+          <label class="field__label" for="email-input">Email</label>
+          <input class="field__input" type="email" id="email-input" name="email"
+                 placeholder="frankie@example.com" autocomplete="email"
+                 aria-required="true" aria-describedby="email-error">
+          <p class="field__error" id="email-error" role="alert"></p>
+        </div>
+
+        <!-- Role (optional) -->
+        <div class="field">
+          <label class="field__label" for="role-input">
+            Role <span class="field__hint">optional</span>
+          </label>
+          <input class="field__input" type="text" id="role-input" name="role"
+                 placeholder="Splunk engineer" aria-describedby="role-error">
+          <p class="field__error" id="role-error" role="alert"></p>
+        </div>
+
+        <!-- Website (optional, new in Project 2) -->
+        <div class="field">
+          <label class="field__label" for="website-input">
+            Website or LinkedIn <span class="field__hint">optional</span>
+          </label>
+          <input class="field__input" type="url" id="website-input" name="website"
+                 placeholder="https://linkedin.com/in/your-name" autocomplete="url"
+                 aria-describedby="website-error">
+          <p class="field__error" id="website-error" role="alert"></p>
+        </div>
+
+        <!-- Short bio (optional, new in Project 2) with a live character count -->
+        <div class="field">
+          <label class="field__label" for="bio-input">
+            Short bio <span class="field__hint">optional</span>
+          </label>
+          <textarea class="field__input field__input--area" id="bio-input" name="bio" rows="3"
+                    placeholder="What you're working on or interested in"
+                    aria-describedby="bio-counter bio-error"></textarea>
+          <div class="field__footer">
+            <p class="field__error" id="bio-error" role="alert"></p>
+            <p class="field__counter" id="bio-counter">0 / 160</p>
+          </div>
+        </div>
+
+        <!-- Favorite color: becomes the card's accent color -->
+        <div class="field">
+          <label class="field__label" for="color-input">Favorite color</label>
+          <div class="color-row">
+            <input class="color-row__picker" type="color" id="color-input" name="color" value="#2f6f6b">
+            <output class="color-row__value" id="color-value" for="color-input">#2F6F6B</output>
+          </div>
+        </div>
+
+        <!-- Form buttons -->
+        <div class="form__actions">
+          <button class="button button--primary" type="submit">Save profile</button>
+          <button class="button button--quiet" type="button" id="revert-button"
+                  data-tooltip="Go back to your last saved profile" disabled>Undo changes</button>
+          <button class="button button--quiet" type="button" id="clear-button">Clear</button>
+        </div>
+
+        <!-- Save confirmation or a summary of problems -->
+        <p class="form__status" id="form-status" role="status"></p>
+      </form>
+    </section>
+
+    <!-- ---------- SECTION 2: profile card ---------- -->
+    <section class="panel" aria-labelledby="card-heading">
+      <h2 id="card-heading" class="panel__heading">Profile card</h2>
+
+      <!-- JavaScript rewrites --accent and --on-accent on this element,
+           so every accented part of the card changes at once -->
+      <article class="card" id="profile-card" aria-live="polite">
+        <div class="card__band"></div>
+
+        <div class="card__identity">
+          <div class="card__avatar" id="card-avatar" aria-hidden="true">?</div>
+          <div class="card__text">
+            <h3 class="card__name" id="card-name">Your name</h3>
+            <p class="card__role" id="card-role">Add your details to get started</p>
+          </div>
+          <!-- Shown while the form has edits that haven't been saved -->
+          <span class="card__badge" id="card-badge" hidden>Unsaved</span>
+        </div>
+
+        <p class="card__bio is-placeholder" id="card-bio">A short bio will show up here.</p>
+
+        <dl class="card__details">
+          <div class="card__row">
+            <dt class="card__term">Email</dt>
+            <dd class="card__value" id="card-email">Not set</dd>
+          </div>
+          <div class="card__row">
+            <dt class="card__term">Website</dt>
+            <dd class="card__value">
+              <a class="card__link" id="card-website" target="_blank" rel="noopener">Not set</a>
+            </dd>
+          </div>
+          <div class="card__row">
+            <dt class="card__term">Favorite color</dt>
+            <dd class="card__value">
+              <span class="card__swatch" aria-hidden="true"></span>
+              <span id="card-color">#2F6F6B</span>
+            </dd>
+          </div>
+          <div class="card__row">
+            <dt class="card__term">Tasks</dt>
+            <dd class="card__value" id="card-tasks">None yet</dd>
+          </div>
+          <div class="card__row">
+            <dt class="card__term">Last saved</dt>
+            <dd class="card__value" id="card-saved">Not saved yet</dd>
+          </div>
+        </dl>
+      </article>
+    </section>
+
+    <!-- ---------- SECTION 3: task tracker ---------- -->
+    <section class="panel panel--wide" aria-labelledby="tasks-heading">
+      <h2 id="tasks-heading" class="panel__heading">Task tracker</h2>
+
+      <!-- Add a task -->
+      <form id="task-form" class="task-form" novalidate>
+        <div class="field task-form__title">
+          <label class="field__label" for="task-title">New task</label>
+          <input class="field__input" type="text" id="task-title" name="title"
+                 placeholder="Review peer submissions" autocomplete="off"
+                 aria-required="true" aria-describedby="task-title-error">
+          <p class="field__error" id="task-title-error" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="task-category">Category</label>
+          <select class="field__input" id="task-category" name="category">
+            <option value="school">School</option>
+            <option value="work">Work</option>
+            <option value="personal">Personal</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="task-priority">Priority</label>
+          <select class="field__input" id="task-priority" name="priority">
+            <option value="high">High</option>
+            <option value="medium" selected>Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="task-due">
+            Due <span class="field__hint">optional</span>
+          </label>
+          <input class="field__input" type="date" id="task-due" name="due"
+                 aria-describedby="task-due-error">
+          <p class="field__error" id="task-due-error" role="alert"></p>
+        </div>
+
+        <button class="button button--primary task-form__submit" type="submit">Add task</button>
+      </form>
+
+      <!-- Summary numbers, calculated with reduce() in app.js -->
+      <div class="stats">
+        <div class="stat">
+          <span class="stat__value" id="stat-open">0</span>
+          <span class="stat__label">Open</span>
+        </div>
+        <div class="stat">
+          <span class="stat__value" id="stat-done">0</span>
+          <span class="stat__label">Done</span>
+        </div>
+        <div class="stat">
+          <span class="stat__value" id="stat-high">0</span>
+          <span class="stat__label">High priority open</span>
+        </div>
+        <div class="stat" id="stat-overdue-tile">
+          <span class="stat__value" id="stat-overdue">0</span>
+          <span class="stat__label">Overdue</span>
+        </div>
+        <div class="progress-row">
+          <div class="progress" id="progress" role="progressbar" aria-label="Tasks completed"
+               aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress__fill" id="progress-fill"></div>
+          </div>
+          <span class="progress__label" id="progress-label">0% complete</span>
+        </div>
+      </div>
+
+      <!-- Search, filter, and sort controls -->
+      <div class="toolbar">
+        <div class="toolbar__group toolbar__group--grow">
+          <label class="toolbar__label" for="task-search">Search</label>
+          <input class="field__input" type="search" id="task-search" placeholder="Search by task name">
+        </div>
+
+        <div class="toolbar__group">
+          <span class="toolbar__label" id="status-label">Show</span>
+          <div class="segmented" role="group" aria-labelledby="status-label">
+            <button class="segmented__button" type="button" data-status="all" aria-pressed="true">All</button>
+            <button class="segmented__button" type="button" data-status="open" aria-pressed="false">Open</button>
+            <button class="segmented__button" type="button" data-status="done" aria-pressed="false">Done</button>
+          </div>
+        </div>
+
+        <div class="toolbar__group">
+          <label class="toolbar__label" for="filter-category">Category</label>
+          <select class="field__input" id="filter-category">
+            <option value="all">All categories</option>
+            <option value="school">School</option>
+            <option value="work">Work</option>
+            <option value="personal">Personal</option>
+          </select>
+        </div>
+
+        <div class="toolbar__group">
+          <label class="toolbar__label" for="sort-tasks">Sort by</label>
+          <select class="field__input" id="sort-tasks">
+            <option value="due">Due date</option>
+            <option value="priority">Priority</option>
+            <option value="newest">Newest first</option>
+            <option value="title">A to Z</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="task-count" id="task-count"></p>
+
+      <!-- Task items are built by renderTasks() in app.js -->
+      <ul class="task-list" id="task-list"></ul>
+      <p class="task-empty" id="task-empty" hidden></p>
+
+      <div class="task-footer">
+        <button class="button button--quiet" type="button" id="clear-done"
+                data-tooltip="Remove every finished task">Clear completed</button>
+      </div>
+
+      <!-- Screen-reader-only announcements (task added, deleted, etc.) -->
+      <p class="sr-only" id="task-announcer" aria-live="polite"></p>
+    </section>
+
+    <!-- ---------- SECTION 4: JSON storage ---------- -->
+    <section class="panel panel--wide" aria-labelledby="json-heading">
+      <h2 id="json-heading" class="panel__heading">Saved data (JSON)</h2>
+      <p class="panel__intro">
+        Every change is turned into a JSON string with <code>JSON.stringify()</code> and saved to
+        your browser's localStorage, which stands in for a real server. On page load it's read back
+        with <code>JSON.parse()</code>. You can also export the data or paste JSON in to import it.
+      </p>
+
+      <div class="json-grid">
+        <!-- Output: what is currently stored -->
+        <div>
+          <h3 class="json__label" id="json-output-label">Stored JSON</h3>
+          <pre class="json__output" id="json-output" tabindex="0" aria-labelledby="json-output-label"></pre>
+          <p class="json__meta" id="json-meta"></p>
+          <div class="json__actions">
+            <button class="button button--quiet" type="button" id="copy-json">Copy</button>
+            <button class="button button--quiet" type="button" id="download-json"
+                    data-tooltip="Save as dashboard-data.json">Download .json</button>
+            <button class="button button--quiet" type="button" id="edit-json"
+                    data-tooltip="Copy this JSON into the import box to edit it">Edit a copy</button>
+          </div>
+        </div>
+
+        <!-- Input: paste JSON to load it back in -->
+        <div>
+          <label class="json__label" for="json-input">Import JSON</label>
+          <textarea class="field__input json__input" id="json-input" spellcheck="false"
+                    placeholder='{ "profile": { ... }, "tasks": [ ... ] }'
+                    aria-describedby="json-error"></textarea>
+          <p class="field__error" id="json-error" role="alert"></p>
+          <div class="json__actions">
+            <button class="button button--primary" type="button" id="import-json">Import</button>
+            <button class="button button--quiet" type="button" id="sample-json">Load sample tasks</button>
+            <button class="button button--danger" type="button" id="reset-all">Reset everything</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="form__status" id="json-status" role="status"></p>
+    </section>
+
+    <!-- ---------- SECTION 5: API feed (new in Project 3) ----------
+         Everything inside is filled in by dashboard_project.js, using the
+         fetch() helpers in api.js -->
+    <section class="panel panel--wide feed" id="feed" aria-labelledby="feed-heading">
+      <h2 id="feed-heading" class="panel__heading">API feed</h2>
+      <p class="panel__intro">
+        Live data from my own Express API (<code>GET /api/users</code> and <code>GET /api/items</code>),
+        loaded with <code>fetch()</code> and <code>async/await</code>. Star anything to save it to
+        Favorites, or share your own post at the bottom. It's saved on the server with <code>POST /api/items</code>.
+      </p>
+
+      <!-- View switcher, search, and data controls -->
+      <div class="toolbar toolbar--flush">
+        <div class="toolbar__group">
+          <span class="toolbar__label" id="feed-view-label">Show</span>
+          <div class="segmented" role="group" aria-labelledby="feed-view-label">
+            <button class="segmented__button" type="button" data-view="users" aria-pressed="true">Users</button>
+            <button class="segmented__button" type="button" data-view="posts" aria-pressed="false">Posts</button>
+            <button class="segmented__button" type="button" data-view="favorites" aria-pressed="false">
+              Favorites <span class="count-pill" id="fav-count">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="toolbar__group toolbar__group--grow">
+          <label class="toolbar__label" for="feed-search">Search results</label>
+          <input class="field__input" type="search" id="feed-search" placeholder="Search by name, username, or company">
+        </div>
+
+        <div class="toolbar__group">
+          <span class="toolbar__label">Data</span>
+          <div class="feed-actions">
+            <button class="button button--quiet" type="button" id="feed-reload"
+                    data-tooltip="Fetch fresh data from the API">&#8635; Reload</button>
+            <button class="button button--quiet" type="button" id="feed-clear"
+                    data-tooltip="Remove the fetched data from the page">Clear</button>
+            <button class="button button--danger" type="button" id="feed-break"
+                    data-tooltip="Request a route that doesn't exist">Test error</button>
+          </div>
+        </div>
+      </div>
+
+      <label class="check-row">
+        <input type="checkbox" id="feed-slow">
+        Simulate a slow network (adds a 1.5 second delay to each request)
+      </label>
+
+      <!-- Loading, success, and error messages -->
+      <div class="feed-status" id="feed-status" role="status" aria-live="polite" hidden>
+        <span class="feed-status__icon" aria-hidden="true"></span>
+        <span class="feed-status__text" id="feed-status-text"></span>
+        <button class="button button--quiet feed-status__retry" type="button" id="feed-retry" hidden>Try again</button>
+      </div>
+
+      <p class="task-count" id="feed-count"></p>
+
+      <!-- Cards are built by renderFeed() in dashboard_project.js -->
+      <div class="feed-grid" id="feed-results" aria-busy="false"></div>
+      <p class="task-empty" id="feed-empty" hidden>No results found</p>
+
+      <div class="feed-more">
+        <button class="button button--quiet" type="button" id="feed-view-all" aria-controls="feed-results" hidden>View all</button>
+      </div>
+
+      <!-- Real POST: the Express server validates and stores the post -->
+      <div class="compose">
+        <h3 class="compose__heading">Share a post</h3>
+        <p class="compose__intro">
+          Sent to <code>/api/items</code> with <code>method: "POST"</code>. The server checks it, saves it,
+          and replies with the new item. Posts you write can be deleted with <code>DELETE</code>.
+        </p>
+
+        <form id="compose-form" class="compose__form" novalidate>
+          <div class="field">
+            <label class="field__label" for="compose-title">Title</label>
+            <input class="field__input" type="text" id="compose-title" name="title"
+                   placeholder="What I learned about async/await" autocomplete="off"
+                   aria-required="true" aria-describedby="compose-title-error">
+            <p class="field__error" id="compose-title-error" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="compose-body">Post</label>
+            <textarea class="field__input field__input--area" id="compose-body" name="body" rows="3"
+                      placeholder="Write a few sentences"
+                      aria-required="true" aria-describedby="compose-body-counter compose-body-error"></textarea>
+            <div class="field__footer">
+              <p class="field__error" id="compose-body-error" role="alert"></p>
+              <p class="field__counter" id="compose-body-counter">0 / 280</p>
+            </div>
+          </div>
+
+          <div class="form__actions compose__actions">
+            <button class="button button--primary" type="submit" id="compose-submit">Save post</button>
+          </div>
+          <p class="form__status" id="compose-status" role="status"></p>
+        </form>
+      </div>
+
+      <p class="sr-only" id="feed-announcer" aria-live="polite"></p>
+    </section>
+
+  </main>
+
+  <footer class="page-footer">
+    <p>Project 4 &middot; Express API and cloud deployment</p>
+  </footer>
+
+  <!-- Scripts sit at the end of the body so every element above already
+       exists in the DOM. Order matters: api.js has to load before
+       dashboard_project.js, which uses window.DashboardAPI. -->
+  <script src="app.js"></script>
+  <script src="api.js"></script>
+  <script src="dashboard_project.js"></script>
+</body>
+</html>

@@ -1,0 +1,1545 @@
+/* ============================================================
+   PERSONAL DASHBOARD - STYLES (Project 3)
+   Organized as: tokens, base, header, layout, buttons, form,
+   card, task tracker, JSON panel, tooltips, API feed, footer, then the
+   responsive and reduced-motion rules at the bottom.
+   ============================================================ */
+
+/* ---------- Design tokens ----------
+   Every color lives here. Dark mode only swaps these values, so
+   no component needs its own dark-mode rules. --accent and
+   --on-accent are overwritten on the card by JavaScript. */
+:root {
+  --ink: #16202e;
+  --ink-hover: #24334a;
+  --on-ink: #ffffff;
+  --page: #eef1f5;
+  --surface: #ffffff;
+  --surface-2: #f5f7fa;
+  --line: #d5dbe4;
+  --muted: #5f6d80;
+  --danger: #a8322c;
+  --success: #2e7d4f;
+  --warning: #8a5a00;
+  --accent: #2f6f6b;
+  --on-accent: #ffffff;
+
+  /* Priority colors for the task list */
+  --high: #b3261e;
+  --medium: #8a5a00;
+  --low: #7a8799;
+
+  --radius: 10px;
+  --gap: 24px;
+  --mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+
+  color-scheme: light;
+}
+
+/* Dark theme: JavaScript sets data-theme="dark" on <html> */
+:root[data-theme="dark"] {
+  --ink: #e6ebf2;
+  --ink-hover: #c9d3e0;
+  --on-ink: #0f1621;
+  --page: #0e141d;
+  --surface: #161f2c;
+  --surface-2: #1c2736;
+  --line: #2b384b;
+  --muted: #9aa8bb;
+  --danger: #ff8f86;
+  --success: #6fd09a;
+  --warning: #f0b74e;
+  --high: #ff8f86;
+  --medium: #f0b74e;
+  --low: #8794a8;
+
+  color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+* {
+  box-sizing: border-box;
+}
+
+/* Anything with the hidden attribute stays hidden, even if a class
+   gives it a display value */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  padding: 32px 20px 48px;
+  background-color: var(--page);
+  color: var(--ink);
+  font-family: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+h1, h2, h3 {
+  font-family: "Space Grotesk", "IBM Plex Sans", Helvetica, Arial, sans-serif;
+  margin: 0;
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background-color: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+/* Keyboard users need to see where they are on the page */
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Hidden visually but still read by screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Skip link only appears when it receives keyboard focus */
+.skip-link {
+  position: absolute;
+  top: -48px;
+  left: 16px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  background-color: var(--ink);
+  color: var(--on-ink);
+  text-decoration: none;
+  z-index: 20;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+/* ---------- Page header ---------- */
+.page-header {
+  max-width: 1000px;
+  margin: 0 auto 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.page-header__title {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.page-header__subtitle {
+  margin: 6px 0 0;
+  max-width: 52ch;
+  color: var(--muted);
+}
+
+.theme-toggle {
+  flex: none;
+}
+
+/* Pressed state for the dark mode toggle */
+.theme-toggle[aria-pressed="true"] {
+  background-color: var(--ink);
+  color: var(--on-ink);
+  border-color: var(--ink);
+}
+
+/* ---------- Dashboard layout ----------
+   Two equal columns on wide screens. Wide panels span both. */
+.dashboard {
+  max-width: 1000px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+  align-items: start;
+}
+
+.panel {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px;
+  min-width: 0;
+}
+
+.panel--wide {
+  grid-column: 1 / -1;
+}
+
+.panel__heading {
+  font-size: 1.05rem;
+  font-weight: 500;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.panel__intro {
+  margin: -4px 0 20px;
+  max-width: 75ch;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* ---------- Buttons ---------- */
+.button {
+  padding: 10px 18px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 100ms ease;
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.button--primary {
+  background-color: var(--ink);
+  color: var(--on-ink);
+}
+
+.button--primary:hover:not(:disabled) {
+  background-color: var(--ink-hover);
+}
+
+.button--quiet {
+  background-color: transparent;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.button--quiet:hover:not(:disabled) {
+  background-color: var(--surface-2);
+}
+
+.button--danger {
+  background-color: transparent;
+  border-color: var(--line);
+  color: var(--danger);
+}
+
+.button--danger:hover {
+  border-color: var(--danger);
+}
+
+/* ---------- Form ---------- */
+.field {
+  margin-bottom: 18px;
+}
+
+.field__label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.field__hint {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.field__input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  background-color: var(--surface);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.field__input:hover {
+  border-color: var(--muted);
+}
+
+.field__input:focus {
+  border-color: var(--ink);
+}
+
+.field__input--area {
+  resize: vertical;
+  min-height: 84px;
+}
+
+/* Applied by JavaScript when a field fails validation */
+.field__input.is-invalid {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 18%, transparent);
+}
+
+.field__error {
+  margin: 6px 0 0;
+  min-height: 1.2em;
+  font-size: 0.85rem;
+  color: var(--danger);
+}
+
+/* Error on the left, character count on the right */
+.field__footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.field__counter {
+  flex: none;
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.field__counter.is-over {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* Color picker sits next to a readable hex value */
+.color-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.color-row__picker {
+  width: 56px;
+  height: 40px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background-color: var(--surface);
+  cursor: pointer;
+}
+
+.color-row__value {
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.form__status {
+  margin: 14px 0 0;
+  min-height: 1.2em;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.form__status.is-error {
+  color: var(--danger);
+}
+
+.form__status.is-success {
+  color: var(--success);
+}
+
+/* ---------- Profile card ----------
+   Everything tinted here reads from --accent, which JavaScript sets
+   on the card element itself. */
+.card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.card__band {
+  height: 8px;
+  background-color: var(--accent);
+}
+
+.card__identity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 22px 16px;
+}
+
+.card__avatar {
+  flex: none;
+  width: 62px;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: var(--accent);
+  /* JavaScript picks dark or white text based on how light the color is */
+  color: var(--on-accent);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.card__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.card__name {
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.card__role {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.card__badge {
+  flex: none;
+  align-self: flex-start;
+  padding: 2px 9px;
+  border: 1px dashed var(--warning);
+  border-radius: 999px;
+  color: var(--warning);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.card__bio {
+  margin: 0;
+  padding: 0 22px 16px;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.card__bio.is-placeholder {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.card__details {
+  margin: 0;
+  padding: 0 22px 22px;
+}
+
+.card__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.card__term {
+  flex: none;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.card__value {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.card__swatch {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background-color: var(--accent);
+}
+
+/* Only style it as a link once JavaScript gives it a real href */
+.card__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.card__link[href] {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.card__link[href]:hover {
+  color: var(--muted);
+}
+
+/* Brief flash when the profile is saved, so the change is noticeable */
+.card.is-saved {
+  animation: saved-flash 600ms ease-out;
+}
+
+@keyframes saved-flash {
+  from { box-shadow: 0 0 0 4px var(--accent); }
+  to   { box-shadow: 0 0 0 0 transparent; }
+}
+
+/* ---------- Task tracker: add form ---------- */
+.task-form {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) repeat(3, minmax(0, 1fr)) auto;
+  gap: 12px;
+  align-items: start;
+  margin-bottom: 8px;
+}
+
+.task-form .field {
+  margin-bottom: 0;
+}
+
+/* Lines the button up with the inputs (label height + gap) */
+.task-form__submit {
+  margin-top: 28px;
+  white-space: nowrap;
+}
+
+/* ---------- Task tracker: stats ---------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.stat {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background-color: var(--surface-2);
+}
+
+.stat__value {
+  display: block;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.stat__label {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* JavaScript adds is-alert when at least one task is overdue */
+.stat.is-alert {
+  border-color: var(--danger);
+}
+
+.stat.is-alert .stat__value {
+  color: var(--danger);
+}
+
+.progress-row {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.progress {
+  flex: 1;
+  height: 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background-color: var(--surface-2);
+  overflow: hidden;
+}
+
+.progress__fill {
+  width: 0;
+  height: 100%;
+  background-color: var(--success);
+  transition: width 300ms ease;
+}
+
+.progress__label {
+  min-width: 11ch;
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-align: right;
+}
+
+/* ---------- Task tracker: toolbar ---------- */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.toolbar__group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.toolbar__group--grow {
+  flex: 1 1 220px;
+}
+
+.toolbar__label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.toolbar .field__input {
+  padding: 8px 10px;
+  font-size: 0.95rem;
+}
+
+/* Segmented control for All / Open / Done */
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.segmented__button {
+  padding: 8px 14px;
+  border: 0;
+  background-color: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.segmented__button + .segmented__button {
+  border-left: 1px solid var(--line);
+}
+
+.segmented__button:hover {
+  background-color: var(--surface-2);
+}
+
+.segmented__button[aria-pressed="true"] {
+  background-color: var(--ink);
+  color: var(--on-ink);
+}
+
+.segmented__button:focus-visible {
+  outline-offset: -3px;
+}
+
+.task-count {
+  margin: 14px 0 8px;
+  min-height: 1.2em;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* ---------- Task tracker: list ---------- */
+.task-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+/* The colored left edge shows priority at a glance */
+.task {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--low);
+  border-radius: 8px;
+  background-color: var(--surface);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.task[data-priority="high"]   { border-left-color: var(--high); }
+.task[data-priority="medium"] { border-left-color: var(--medium); }
+
+.task:hover {
+  background-color: var(--surface-2);
+}
+
+.task__check {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--success);
+  cursor: pointer;
+}
+
+.task__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.task__title {
+  display: block;
+  font-weight: 500;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.task__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.tag {
+  padding: 1px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+.tag--high   { color: var(--high);   border-color: currentColor; }
+.tag--medium { color: var(--medium); border-color: currentColor; }
+
+.tag--overdue {
+  color: var(--danger);
+  border-color: currentColor;
+  font-weight: 600;
+}
+
+/* Finished tasks fade back and get crossed out */
+.task.is-done {
+  border-left-color: var(--line);
+}
+
+.task.is-done .task__title {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.task.is-done .tag {
+  opacity: 0.6;
+}
+
+.task__delete {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background-color: transparent;
+  color: var(--muted);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.task__delete:hover,
+.task__delete:focus-visible {
+  border-color: var(--line);
+  background-color: var(--surface);
+  color: var(--danger);
+}
+
+/* Newly added tasks slide in */
+.task.is-new {
+  animation: task-in 350ms ease-out;
+}
+
+@keyframes task-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.task-empty {
+  margin: 0;
+  padding: 28px 16px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.task-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+/* ---------- JSON panel ---------- */
+.json-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+}
+
+.json-grid > div {
+  min-width: 0;
+}
+
+.json__label {
+  display: block;
+  margin-bottom: 8px;
+  font-family: "IBM Plex Sans", sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.json__output,
+.json__input {
+  height: 280px;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.json__output {
+  margin: 0;
+  padding: 12px 14px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background-color: var(--surface-2);
+  white-space: pre;
+}
+
+.json__input {
+  resize: vertical;
+  white-space: pre;
+}
+
+.json__meta {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.json__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* ---------- Tooltips ----------
+   Any button with a data-tooltip attribute shows that text on
+   hover or keyboard focus. Pure CSS, no JavaScript needed. */
+[data-tooltip] {
+  position: relative;
+}
+
+[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translate(-50%, 4px);
+  padding: 5px 9px;
+  border-radius: 5px;
+  background-color: var(--ink);
+  color: var(--on-ink);
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease, transform 150ms ease;
+  z-index: 10;
+}
+
+[data-tooltip]:hover::after,
+[data-tooltip]:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Disabled buttons don't need a hint */
+[data-tooltip]:disabled::after {
+  display: none;
+}
+
+/* The header toggle sits at the top of the page, so its tooltip
+   opens below instead of above */
+.page-header [data-tooltip]::after {
+  top: calc(100% + 8px);
+  bottom: auto;
+  left: auto;
+  right: 0;
+  transform: translateY(-4px);
+}
+
+.page-header [data-tooltip]:hover::after,
+.page-header [data-tooltip]:focus-visible::after {
+  transform: none;
+}
+
+/* ---------- API feed (Project 3) ---------- */
+.inline-link {
+  color: inherit;
+  text-decoration-color: var(--muted);
+  text-underline-offset: 3px;
+}
+
+/* Same toolbar as the task tracker, minus the top border */
+.toolbar--flush {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.feed-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.feed-actions .button {
+  padding: 8px 14px;
+}
+
+.count-pill {
+  display: inline-block;
+  min-width: 1.5em;
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background-color: var(--surface-2);
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.segmented__button[aria-pressed="true"] .count-pill {
+  background-color: var(--on-ink);
+  color: var(--ink);
+}
+
+.check-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.check-row input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+/* Status banner: loading, success, error, or info */
+.feed-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background-color: var(--surface-2);
+  font-size: 0.92rem;
+  animation: fade-in 200ms ease-out;
+}
+
+.feed-status__icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.feed-status__text {
+  flex: 1;
+}
+
+.feed-status__retry {
+  flex: none;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+}
+
+.feed-status.is-loading .feed-status__icon {
+  border: 2px solid var(--line);
+  border-top-color: var(--ink);
+  animation: spin 800ms linear infinite;
+}
+
+.feed-status.is-success {
+  border-color: var(--success);
+  background-color: color-mix(in srgb, var(--success) 10%, var(--surface));
+  color: var(--success);
+}
+
+.feed-status.is-success .feed-status__icon::before {
+  content: "\2713";
+}
+
+.feed-status.is-success .feed-status__icon {
+  background-color: var(--success);
+  color: var(--surface);
+}
+
+.feed-status.is-error {
+  border-color: var(--danger);
+  background-color: color-mix(in srgb, var(--danger) 10%, var(--surface));
+  color: var(--danger);
+}
+
+.feed-status.is-error .feed-status__icon {
+  background-color: var(--danger);
+  color: var(--surface);
+}
+
+.feed-status.is-error .feed-status__icon::before {
+  content: "!";
+}
+
+.feed-status.is-info .feed-status__icon {
+  border: 1px solid var(--muted);
+  color: var(--muted);
+}
+
+.feed-status.is-info .feed-status__icon::before {
+  content: "i";
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Cards wrap into as many columns as fit */
+.feed-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  /* An opened card grows on its own instead of stretching its row */
+  align-items: start;
+}
+
+.feed-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background-color: var(--surface);
+  transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+}
+
+.feed-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--muted);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--ink) 10%, transparent);
+}
+
+.feed-card.is-mine {
+  border-color: var(--success);
+}
+
+.feed-card.is-new {
+  animation: task-in 400ms ease-out;
+}
+
+.feed-card__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.feed-card__who {
+  flex: 1;
+  min-width: 0;
+}
+
+.feed-card__eyebrow {
+  margin: 0 0 4px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.feed-card__title {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* Post titles from the API are lowercase lorem ipsum, so capitalize them */
+.feed-card__title::first-letter {
+  text-transform: uppercase;
+}
+
+.feed-card__sub {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.feed-card__text {
+  margin: 0;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.feed-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.feed-card__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.button--small {
+  padding: 6px 12px;
+  font-size: 0.85rem;
+}
+
+.tag--mine {
+  color: var(--success);
+  border-color: currentColor;
+  font-weight: 600;
+}
+
+/* Initials avatar, colored from the user's id */
+.feed-avatar {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: hsl(var(--avatar-hue, 200) 45% 38%);
+  color: #ffffff;
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 700;
+}
+
+/* Favorite star */
+.star-button {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background-color: transparent;
+  color: var(--muted);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.star-button:hover {
+  border-color: var(--line);
+  color: var(--warning);
+}
+
+.star-button[aria-pressed="true"] {
+  color: var(--warning);
+}
+
+.star-button.is-popping {
+  animation: star-pop 300ms ease-out;
+}
+
+@keyframes star-pop {
+  50% { transform: scale(1.35); }
+}
+
+/* Expanded details */
+.feed-card__details {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  animation: fade-in 200ms ease-out;
+}
+
+.feed-card__details > * + * {
+  margin-top: 10px;
+}
+
+.feed-card__list {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.feed-card__row {
+  display: grid;
+  grid-template-columns: 70px 1fr;
+  gap: 8px;
+  padding: 3px 0;
+}
+
+.feed-card__row dt {
+  color: var(--muted);
+}
+
+.feed-card__row dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.feed-card__subhead {
+  margin: 0 0 6px;
+  font-family: "IBM Plex Sans", sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.feed-card__mini-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.85rem;
+}
+
+.feed-card__mini-list li + li {
+  margin-top: 6px;
+}
+
+.feed-card__mini-list li::first-letter {
+  text-transform: uppercase;
+}
+
+.feed-card__mini-list strong {
+  display: block;
+  font-weight: 500;
+}
+
+.feed-card__mini-list span {
+  color: var(--muted);
+}
+
+.feed-inline {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.feed-inline.is-loading::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border: 2px solid var(--line);
+  border-top-color: var(--ink);
+  border-radius: 50%;
+  vertical-align: -1px;
+  animation: spin 800ms linear infinite;
+}
+
+.feed-inline.is-error {
+  color: var(--danger);
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Skeleton cards shown while loading */
+.feed-card.is-skeleton:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: var(--line);
+}
+
+.skeleton {
+  display: block;
+  height: 12px;
+  border-radius: 4px;
+  background-color: var(--surface-2);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.skeleton--title {
+  width: 60%;
+  height: 18px;
+}
+
+.skeleton--short {
+  width: 40%;
+}
+
+@keyframes pulse {
+  50% { opacity: 0.4; }
+}
+
+.feed-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+/* Share a post */
+.compose {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.compose__heading {
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.compose__intro {
+  margin: 4px 0 16px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.compose__form {
+  max-width: 620px;
+}
+
+.compose__actions {
+  margin-top: 4px;
+}
+
+/* ---------- Footer ---------- */
+.page-footer {
+  max-width: 1000px;
+  margin: 32px auto 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* ---------- Responsive ---------- */
+
+/* Tablets: panels stack, task form and stats go to two columns */
+@media (max-width: 820px) {
+  .dashboard,
+  .json-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .page-header__title {
+    font-size: 1.6rem;
+  }
+
+  .task-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .task-form__title,
+  .task-form__submit {
+    grid-column: 1 / -1;
+  }
+
+  .task-form__submit {
+    margin-top: 0;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Phones: controls take the full width */
+@media (max-width: 520px) {
+  body {
+    padding: 20px 14px 36px;
+  }
+
+  .panel {
+    padding: 18px;
+  }
+
+  .page-header {
+    flex-direction: column;
+  }
+
+  .task-form {
+    grid-template-columns: 1fr;
+  }
+
+  .toolbar__group {
+    flex: 1 1 100%;
+  }
+
+  .segmented__button {
+    flex: 1;
+  }
+
+  .feed-actions .button {
+    flex: 1;
+  }
+
+  .feed-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Tooltips can run off narrow screens, and touch has no hover */
+  [data-tooltip]::after {
+    display: none;
+  }
+}
+
+/* Respect a visitor's request for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* ============================================================
+   Project 4 additions: server info badges and delete button
+   ============================================================ */
+
+.page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.env-badge,
+.server-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.env-badge {
+  color: var(--warning);
+  border-color: currentColor;
+  text-transform: lowercase;
+}
+
+.env-badge.is-production {
+  color: var(--success);
+}
+
+.server-badge__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.server-badge.is-online {
+  color: var(--success);
+  border-color: currentColor;
+}
+
+.server-badge.is-online .server-badge__dot {
+  animation: badge-pulse 2s ease-in-out infinite;
+}
+
+.server-badge.is-offline {
+  color: var(--danger);
+  border-color: currentColor;
+}
+
+@keyframes badge-pulse {
+  50% { opacity: 0.35; }
+}
+
+.button--delete {
+  margin-left: auto;
+  color: var(--danger);
+}
+
+.button--delete:hover:not(:disabled) {
+  border-color: currentColor;
+}
+
+.feed-card.is-removing {
+  opacity: 0.5;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+@media (max-width: 520px) {
+  .page-header__actions {
+    justify-content: flex-start;
+  }
+}
+
+/* Keeps the pressed theme toggle readable while hovered */
+.theme-toggle[aria-pressed="true"]:hover:not(:disabled) {
+  background-color: var(--ink-hover);
+}

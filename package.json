@@ -1,0 +1,17 @@
+{
+  "name": "personal-dashboard-express",
+  "version": "1.0.0",
+  "description": "INFO 350 Project 4: personal dashboard with an Express.js API, deployed to Render",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch --env-file=.env server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  },
+  "license": "MIT"
+}
