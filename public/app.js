@@ -142,7 +142,7 @@
 
   /**
    * Builds avatar initials from a full name.
-   * "Frankie Rivera" returns "FR", "Frankie" returns "F".
+   * "Chaiyalerk Srisophon" returns "CS", "Chai" returns "C".
    */
   function getInitials(fullName) {
     const parts = fullName.trim().split(" ").filter((part) => part.length > 0);

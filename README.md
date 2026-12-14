@@ -1,6 +1,6 @@
 # Personal Dashboard: Express API + Cloud Deployment
 
-INFO 350 Project 4 (Modules 6 and 7)
+INFO 350 Project 4 (Modules 6 and 7) &middot; Chaiyalerk Srisophon
 
 **Live URL:** https://YOUR-SERVICE-NAME.onrender.com
 
@@ -104,7 +104,7 @@ All of them are read in `server.js` with `process.env`. `APP_NAME`, `APP_ENV`, a
    - Instance Type: `Free`
 
 4. **Add environment variables.** Under **Environment Variables** (or the **Environment** tab after creation), add:
-   - `APP_NAME` = `Frankie's Dashboard`
+   - `APP_NAME` = `Chai's Dashboard`
    - `APP_ENV` = `production`
    - `MAX_ITEMS` = `50`
 
@@ -112,7 +112,7 @@ All of them are read in `server.js` with `process.env`. `APP_NAME`, `APP_ENV`, a
 
 5. **Deploy.** Click **Deploy Web Service** and watch the build log. It's live when the log shows `listening on port ...` and the status turns to **Live**. The public URL is at the top of the service page.
 
-6. **Verify the env variable change.** In the **Environment** tab, change `APP_NAME` (for example to `Frankie's Dashboard v2`) and choose **Save, rebuild, and deploy**. After the redeploy, refresh the site. The new name shows in the header and browser tab, which confirms the app is reading `process.env`.
+6. **Verify the env variable change.** In the **Environment** tab, change `APP_NAME` (for example to `Chai's Dashboard v2`) and choose **Save, rebuild, and deploy**. After the redeploy, refresh the site. The new name shows in the header and browser tab, which confirms the app is reading `process.env`.
 
 The **Logs** tab shows the request logger output, for example:
 
@@ -148,5 +148,5 @@ curl https://YOUR-SERVICE-NAME.onrender.com/api/items
 
 curl -X POST https://YOUR-SERVICE-NAME.onrender.com/api/items \
   -H "Content-Type: application/json" \
-  -d '{"title":"Hello from curl","body":"Testing the live POST route.","author":"Frankie"}'
+  -d '{"title":"Hello from curl","body":"Testing the live POST route.","author":"Chaiyalerk Srisophon"}'
 ```
